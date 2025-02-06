@@ -11,8 +11,14 @@ RUN apt-get update && apt-get install -y \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Create a non-root user
-RUN useradd -m appuser
+ARG USER_ID=0
+ARG GROUP_ID=0
+
+# Create a non-root user if USER_ID is not 0
+RUN if [ $USER_ID -ne 0 ] && [ $GROUP_ID -ne 0 ]; then \
+    groupadd -g $GROUP_ID appgroup && \
+    useradd -m -u $USER_ID -g $GROUP_ID appuser; \
+    fi
 
 # Set up the working directory
 WORKDIR /srv/namubufferi/
@@ -37,15 +43,18 @@ RUN pip uninstall -y pipenv
 COPY . .
 
 
-# Update entrypoint script
-COPY docker-entrypoint.sh /usr/local/bin/
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+# Copy the entrypoint script
+COPY docker-entrypoint.sh /srv/namubufferi/docker-entrypoint.sh
 
-# Set ownership to non-root user
-RUN chown -R appuser:appuser /srv/namubufferi/
+# Set correct permissions for the entrypoint script
+RUN chmod +x /srv/namubufferi/docker-entrypoint.sh
 
-# Switch to non-root user
-USER appuser
+# Create necessary directories and set permissions
+RUN mkdir -p /srv/namubufferi/data /srv/namubufferi/staticfiles && \
+    chmod -R 777 /srv/namubufferi/data /srv/namubufferi/staticfiles
 
-ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
-CMD ["gunicorn", "namubufferi.wsgi"]
+# Switch to non-root user if USER_ID is not 0
+USER ${USER_ID:-0}
+
+ENTRYPOINT ["/srv/namubufferi/docker-entrypoint.sh"]
+CMD ["python", "manage.py", "runserver", "0:8081"]

@@ -57,4 +57,4 @@ RUN mkdir -p /srv/namubufferi/data /srv/namubufferi/staticfiles && \
 USER ${USER_ID:-0}
 
 ENTRYPOINT ["/srv/namubufferi/docker-entrypoint.sh"]
-CMD ["python", "manage.py", "runserver", "0:8081"]
+CMD ["gunicorn", "namubufferi.wsgi"]

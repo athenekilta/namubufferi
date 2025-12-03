@@ -2,6 +2,7 @@ version: '3.6'
 
 services:
   web:
+    restart: always
     build:
       context: .
       args:
@@ -11,12 +12,13 @@ services:
       sh -c "
         ls -l /srv/namubufferi/db.sqlite3 &&
         whoami &&
-        python manage.py migrate &&
-        python manage.py runserver 0:8081
+        python manage.py migrate && 
+        gunicorn namubufferi.wsgi
       "
     environment:
       - DJANGO_ADMINS=${DJANGO_ADMINS:-[("admin", "admin@domain.invalid")]}
       - DJANGO_ALLOWED_HOSTS=${DJANGO_ALLOWED_HOSTS:-*}
+      - DJANGO_CSRF_TRUSTED_ORIGINS=${DJANGO_CSRF_TRUSTED_ORIGINS:-*}
       - DJANGO_CSRF_COOKIE_SECURE=${DJANGO_CSRF_COOKIE_SECURE:-0}
       - DJANGO_DATABASE_SSL_REQUIRE=${DJANGO_DATABASE_SSL_REQUIRE:-0}
       - DJANGO_DEBUG=${DJANGO_DEBUG:-1}
@@ -42,27 +44,7 @@ services:
       - '8081:8081'
     volumes:
       - ./:/srv/namubufferi
-    depends_on:
-      - mail
 
-  mail:
-    image: mailhog/mailhog
-    ports:
-      - '1025:1025'
-      - '8025:8025'
-
-  bundler:
-    image: node:16
-    working_dir: /srv/namubufferi/reactapp/
-    entrypoint: ./docker-entrypoint.sh
-    command: yarn start
-    ports:
-      - '3081:3081'
-    volumes:
-      - reactapp_node_modules:/srv/namubufferi/reactapp/node_modules/
-      - ./reactapp/:/srv/namubufferi/reactapp/
-    depends_on:
-      - web
 
 volumes:
   reactapp_node_modules:

@@ -4,27 +4,25 @@ from django.http import JsonResponse
 def get_debts():
     
     query = """
-            SELECT 
+            SELECT
                 uu.id AS user_id,
                 uu.username,
                 uu.first_name,
                 uu.last_name,
                 uu.alias,
-                SUM(lt.price * lt.quantity) AS total_paid
-            FROM 
-                users_user uu
-            INNER JOIN 
-                ledger_account la ON uu.id = la.user_id
-            INNER JOIN 
-                ledger_transaction lt ON la.id = lt.account_id
-            WHERE
-                lt.state = 1
-            GROUP BY 
-                uu.id, uu.username, uu.alias, uu.first_name, uu.last_name
-            HAVING 
-                SUM(lt.price * lt.quantity) < 0
-            ORDER BY 
-                total_paid ASC
+                totals.total_paid
+            FROM (
+                SELECT
+                    account_id,
+                    SUM(price * quantity) AS total_paid
+                FROM ledger_transaction
+                WHERE state = 1
+                GROUP BY account_id
+                HAVING SUM(price * quantity) < 0
+            ) totals
+            INNER JOIN ledger_account la ON la.id = totals.account_id
+            INNER JOIN users_user uu ON uu.id = la.user_id
+            ORDER BY totals.total_paid ASC
             LIMIT 5;
             """
 
@@ -39,27 +37,25 @@ def get_debts():
 
 def get_balances():
     query = """
-            SELECT 
+            SELECT
                 uu.id AS user_id,
                 uu.username,
                 uu.first_name,
                 uu.last_name,
                 uu.alias,
-                SUM(lt.price * lt.quantity) AS total_paid
-            FROM 
-                users_user uu
-            INNER JOIN 
-                ledger_account la ON uu.id = la.user_id
-            INNER JOIN 
-                ledger_transaction lt ON la.id = lt.account_id
-            WHERE
-                lt.state = 1
-            GROUP BY 
-                uu.id, uu.username, uu.first_name, uu.last_name, uu.alias
-            HAVING 
-                SUM(lt.price * lt.quantity) > 0
-            ORDER BY 
-                total_paid DESC
+                totals.total_paid
+            FROM (
+                SELECT
+                    account_id,
+                    SUM(price * quantity) AS total_paid
+                FROM ledger_transaction
+                WHERE state = 1
+                GROUP BY account_id
+                HAVING SUM(price * quantity) > 0
+            ) totals
+            INNER JOIN ledger_account la ON la.id = totals.account_id
+            INNER JOIN users_user uu ON uu.id = la.user_id
+            ORDER BY totals.total_paid DESC
             LIMIT 5;
             """
 

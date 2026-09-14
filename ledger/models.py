@@ -45,6 +45,12 @@ class Transaction(UUIDModel):
 
     class Meta:
         ordering = ["timestamp"]
+        indexes = [
+            models.Index(
+                fields=["state", "account", "price", "quantity"],
+                name="ledger_tx_balance_idx",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.timestamp}"

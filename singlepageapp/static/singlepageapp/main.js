@@ -57,8 +57,12 @@ const api = new JSONAPIClient('/api/');
 const transactionForm = new TransactionForm(api);
 transactionForm.fetch();
 
+/* DISABLE wrapped for now
+
 const wrapped = new Wrapped(api);
 wrapped.fetch()
+
+*/
 
 // balance
 
@@ -192,4 +196,3 @@ var code = new QRCode("balance-qrcode", { correctLevel: QRCode.CorrectLevel.L })
 function generateQR(price, id) {
   code.makeCode(formatUrl(CODE, price, id));
 }
-

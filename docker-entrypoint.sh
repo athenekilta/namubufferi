@@ -29,7 +29,7 @@ fi
 # # Load initial data (this is safe to run multiple times as it checks for existing data)
 # python manage.py loadproducts ledger/fixtures/products.csv || true
 
-# # Always collect static files
-python manage.py collectstatic --noinput
+# Remove stale compressed assets before rebuilding static files for this release.
+python manage.py collectstatic --clear --noinput
 
 exec "$@"

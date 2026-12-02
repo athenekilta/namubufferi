@@ -57,12 +57,9 @@ const api = new JSONAPIClient('/api/');
 const transactionForm = new TransactionForm(api);
 transactionForm.fetch();
 
-/* DISABLE wrapped for now
-
 const wrapped = new Wrapped(api);
 wrapped.fetch()
 
-*/
 
 // balance
 
